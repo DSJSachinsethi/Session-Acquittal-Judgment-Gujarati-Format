@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ફોજદારી ચુકાદા ટેમ્પલેટ જનરેટર</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:wght@400;600;700&family=Noto+Sans+Gujarati:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════════
+   CSS VARIABLES & RESET
+   ══════════════════════════════════════════════════════════ */
+:root {
+  --navy: #14223b;
+  --navy-light: #1c3054;
+  --navy-mid: #1a2a48;
+  --maroon: #6b1d1d;
+  --gold: #b8952a;
+  --gold-light: #d4aa3a;
+  --gold-dim: rgba(184,149,42,0.12);
+  --cream: #f7f4ec;
+  --parchment: #eee8d8;
+  --border: #c8bda0;
+  --text: #1e1a14;
+  --muted: #6b6355;
+  --sidebar-w: 264px;
+  --green: #2a6b3a;
+  --green-light: #e4f3e8;
+  --red: #8b2020;
+  --red-light: #fdf0f0;
+  --input-bg: #fffef9;
+  --topbar-h: 56px;
+}
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Noto Sans Gujarati', sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ══════════════════════════════════════════════════════════
+   TOP BAR
+   ══════════════════════════════════════════════════════════ */
+.topbar {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  height: var(--topbar-h);
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.35);
+}
+.topbar-brand { display: flex; align-items: center; gap: 12px; }
+.topbar-emblem {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--gold);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 0 0 2px rgba(255,255,255,0.15);
+}
+.topbar-text {}
+.topbar-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+.topbar-subtitle {
+  font-family: 'Noto Sans Gujarati', sans-serif;
+  font-size: 10px;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 0.3px;
+  margin-top: 1px;
+}
+.topbar-actions { display: flex; gap: 8px; }
+
+/* ── BUTTONS ── */
+.btn {
+  padding: 6px 16px;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  font-family: 'Noto Sans Gujarati', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.btn-gold { background: var(--gold); color: #fff; }
+.btn-gold:hover { background: var(--gold-light); transform: translateY(-1px); }
+.btn-outline { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+.btn-outline:hover { background: rgba(255,255,255,0.08); }
+.btn-green { background: var(--green); color: #fff; }
+.btn-green:hover { background: #358048; }
+.btn-maroon { background: var(--maroon); color: #fff; }
+.btn-maroon:hover { background: #832525; }
+
+/* ══════════════════════════════════════════════════════════
+   APP LAYOUT
+   ══════════════════════════════════════════════════════════ */
+.app-body {
+  display: flex;
+  flex: 1;
+  min-height: calc(100vh - var(--topbar-h));
+}
+
+/* ══════════════════════════════════════════════════════════
+   SIDEBAR
+   ══════════════════════════════════════════════════════════ */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--navy);
+  flex-shrink: 0;
+  position: sticky;
+  top: var(--topbar-h);
+  height: calc(100vh - var(--topbar-h));
+  overflow-y: auto;
+  padding: 10px 0 20px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.15) transparent;
+}
+.sidebar::-webkit-scrollbar { width: 5px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 10px; }
+
+.sidebar-label {
+  font-size: 8.5px;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.28);
+  padding: 14px 16px 5px;
+  font-weight: 700;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px;
+  cursor: pointer;
+  transition: all 0.15s;
+  border-left: 3px solid transparent;
+  color: rgba(255,255,255,0.55);
+  font-size: 12.5px;
+  user-select: none;
+}
+.nav-item:hover { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.85); }
+.nav-item.active {
+  background: rgba(184,149,42,0.1);
+  border-left-color: var(--gold);
+  color: var(--gold-light);
+}
+.nav-item.active .nav-label { font-weight: 700; }
+.nav-num {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.nav-item.active .nav-num { background: var(--gold); color: var(--navy); }
+.nav-label { line-height: 1.35; }
+.nav-sub {
+  font-size: 9.5px;
+  color: rgba(255,255,255,0.3);
+  margin-top: 1px;
+}
+.nav-item.active .nav-sub { color: rgba(212,170,58,0.5); }
+.nav-item.conditional { border-left: 3px solid transparent; }
+.nav-item.conditional.hidden-section { display: none; }
+
+/* ══════════════════════════════════════════════════════════
+   MAIN PANEL
+   ══════════════════════════════════════════════════════════ */
+.main {
+  flex: 1;
+  padding: 24px 32px;
+  overflow-y: auto;
+  max-width: 860px;
+}
+.section-panel { display: none; animation: fadeIn 0.25s ease; }
+.section-panel.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--gold);
+}
+.section-header-icon {
+  width: 34px; height: 34px;
+  background: var(--gold);
+  border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  color: var(--navy);
+  font-weight: 700;
+}
+.section-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+/* ── CARDS ── */
+.card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.card-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy);
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  margin-bottom: 12px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--parchment);
+}
+
+/* ── FORM FIELDS ── */
+.field-row {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 140px;
+}
+.field-group.full { flex-basis: 100%; min-width: 100%; }
+.field-group.half { flex: 0 0 calc(50% - 7px); min-width: calc(50% - 7px); }
+.field-group.third { flex: 0 0 calc(33.33% - 10px); min-width: calc(33.33% - 10px); }
+label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.2px;
+}
+label .req { color: var(--red); font-weight: 700; }
+input[type="text"], input[type="date"], input[type="number"], select, textarea {
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: 'Noto Sans Gujarati', sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--input-bg);
+  transition: border-color 0.15s, box-shadow 0.15s;
+  width: 100%;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2.5px rgba(184,149,42,0.12);
+}
+textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+.field-hint {
+  font-size: 10px;
+  color: var(--muted);
+  font-style: italic;
+}
+.auto-tag {
+  display: inline-block;
+  background: var(--green-light);
+  color: var(--green);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+.auto-filled {
+  background: #f0f7f1 !important;
+  border-color: #b0d8b8 !important;
+  color: var(--green) !important;
+  font-style: italic;
+}
+
+/* ── INFO / WARNING BOXES ── */
+.info-box {
+  background: #fffbec;
+  border: 1px solid #e8d87a;
+  border-left: 3px solid var(--gold);
+  border-radius: 4px;
+  padding: 9px 12px;
+  font-size: 11.5px;
+  color: #5a4e20;
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+.cond-box {
+  background: var(--green-light);
+  border: 1px solid #a8d8b8;
+  border-left: 3px solid var(--green);
+  border-radius: 4px;
+  padding: 9px 12px;
+  font-size: 11.5px;
+  color: #1e4a2e;
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+
+/* ── TABLE BUILDER (Table V) ── */
+.tbl-builder { border: 1px solid var(--border); border-radius: 5px; overflow: hidden; }
+.tbl-builder table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.tbl-builder th {
+  background: var(--navy);
+  color: #fff;
+  padding: 8px 6px;
+  text-align: left;
+  font-size: 10px;
+  letter-spacing: 0.4px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tbl-builder td {
+  padding: 5px 4px;
+  border-bottom: 1px solid #eee;
+  vertical-align: top;
+}
+.tbl-builder tr:last-child td { border-bottom: none; }
+.tbl-builder td input, .tbl-builder td select {
+  border: 1px solid #ddd;
+  border-radius: 3px;
+  padding: 4px 6px;
+  font-size: 11.5px;
+  width: 100%;
+  background: var(--input-bg);
+}
+.tbl-builder tr:nth-child(even) td { background: #fafaf6; }
+.add-row-btn {
+  background: var(--parchment);
+  border: 1px dashed var(--gold);
+  border-top: none;
+  width: 100%;
+  padding: 7px;
+  cursor: pointer;
+  font-size: 11px;
+  color: var(--gold);
+  font-weight: 700;
+  transition: background 0.15s;
+  font-family: 'Noto Sans Gujarati', sans-serif;
+}
+.add-row-btn:hover { background: #e8e0cc; }
+.del-btn {
+  background: none; border: none; cursor: pointer;
+  color: #ccc; font-size: 15px; line-height: 1;
+  transition: color 0.15s;
+  padding: 2px;
+}
+.del-btn:hover { color: var(--red); }
+
+/* ── EVIDENCE PLACEHOLDER ── */
+.evidence-box {
+  border: 2px dashed var(--border);
+  border-radius: 5px;
+  padding: 20px;
+  text-align: center;
+  color: var(--muted);
+  background: var(--parchment);
+  margin-bottom: 14px;
+}
+.evidence-box .ev-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+.evidence-box p { font-size: 11.5px; font-style: italic; }
+
+/* ── NAV BUTTONS ── */
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.btn-nav {
+  padding: 8px 20px;
+  border-radius: 4px;
+  border: 1.5px solid var(--navy);
+  cursor: pointer;
+  font-family: 'Noto Sans Gujarati', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.btn-prev { background: #fff; color: var(--navy); }
+.btn-prev:hover { background: var(--parchment); }
+.btn-next { background: var(--navy); color: #fff; border-color: var(--navy); }
+.btn-next:hover { background: var(--navy-light); }
+
+/* ══════════════════════════════════════════════════════════
+   PREVIEW DOCUMENT STYLES
+   ══════════════════════════════════════════════════════════ */
+.preview-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.preview-doc {
+  background: #fff;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+  padding: 2cm 1.5cm;
+  font-family: 'Lohit Gujarati', 'Noto Sans Gujarati', sans-serif;
+  font-size: 13pt;
+  line-height: 1.5;
+  color: #000;
+  box-shadow: 0 4px 30px rgba(0,0,0,0.12);
+  max-width: 21cm;
+  margin: 0 auto;
+  text-align: justify;
+}
+.preview-doc p {
+  text-align: justify;
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+/* Preview tables — fit to page */
+.preview-doc .ptbl {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 12px;
+  font-size: 13pt;
+  table-layout: fixed;
+}
+.preview-doc .ptbl td, .preview-doc .ptbl th {
+  border: 1px solid #000;
+  padding: 5px 8px;
+  vertical-align: top;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+.preview-doc .ptbl th {
+  background: #f0f0f0;
+  font-weight: bold;
+  text-align: center;
+}
+.pv-center { text-align: center !important; }
+.pv-bold { font-weight: bold !important; }
+.pv-upper { text-transform: uppercase !important; }
+.pv-underline { text-decoration: underline !important; }
+.pv-just { text-align: justify !important; }
+
+/* ── RESET DEFAULT BTN ── */
+.reset-default-btn {
+  background: var(--parchment);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 4px 10px;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  font-family: 'Noto Sans Gujarati', sans-serif;
+  transition: all 0.15s;
+}
+.reset-default-btn:hover { background: #e0d8c4; color: var(--text); }
+
+/* ── PRINT ── */
+@media print {
+  .topbar, .sidebar, .nav-buttons, .preview-actions, .section-header { display: none !important; }
+  .app-body { display: block; }
+  .main { padding: 0; max-width: 100%; }
+  .preview-doc { border: none; box-shadow: none; padding: 2cm 1.5cm; max-width: 100%; }
+  .section-panel { display: none !important; }
+  #sec9 { display: block !important; }
+  @page { size: A4; margin: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ TOP BAR ══════════════ -->
+<div class="topbar">
+  <div class="topbar-brand">
+    <div class="topbar-emblem">⚖️</div>
+    <div class="topbar-text">
+      <div class="topbar-title">ફોજદારી ચુકાદા ટેમ્પલેટ જનરેટર</div>
+      <div class="topbar-subtitle">ગુજરાત રાજ્ય — સત્ર / POCSO / NDPS / ACB / એટ્રો / ચૂંટણી ન્યાયાલયો</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-outline" onclick="clearAll()">🗑 બધું ભૂંસો</button>
+    <button class="btn btn-gold" onclick="goTo(9)">📄 પૂર્વાવલોકન અને નિકાસ</button>
+  </div>
+</div>
+
+<!-- ══════════════ APP BODY ══════════════ -->
+<div class="app-body">
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-label">કોષ્ટકો</div>
+  <div class="nav-item active" onclick="goTo(0)" id="nav0">
+    <div class="nav-num">૧</div>
+    <div class="nav-label">કોષ્ટક I — દાખલ વિગતો<div class="nav-sub">તારીખો · અવધિ · એક્ઝિબિટ</div></div>
+  </div>
+  <div class="nav-item" onclick="goTo(1)" id="nav1">
+    <div class="nav-num">૨</div>
+    <div class="nav-label">કોષ્ટક II — ન્યાયાલય અને કેસ<div class="nav-sub">શ્રેણી · FIR · કલમો</div></div>
+  </div>
+  <div class="nav-item" onclick="goTo(2)" id="nav2">
+    <div class="nav-num">૩</div>
+    <div class="nav-label">કોષ્ટક III — પક્ષકારો<div class="nav-sub">APP · આરોપી · વકીલ</div></div>
+  </div>
+  <div class="nav-item" onclick="goTo(3)" id="nav3">
+    <div class="nav-num">૪</div>
+    <div class="nav-label">કોષ્ટક IV — મહત્વની તારીખો<div class="nav-sub">મુખ્ય ઘટનાઓ · આરોપ કલમો</div></div>
+  </div>
+  <div class="nav-item conditional" onclick="goTo(4)" id="nav4">
+    <div class="nav-num">૫</div>
+    <div class="nav-label">કમિટલ વિગતો<div class="nav-sub">ફક્ત સત્ર કેસ માટે</div></div>
+  </div>
+  <div class="nav-item" onclick="goTo(5)" id="nav5">
+    <div class="nav-num">૬</div>
+    <div class="nav-label">કોષ્ટક V — આરોપી વિગતો<div class="nav-sub">ધરપકડ · જામીન · ચુકાદો</div></div>
+  </div>
+
+  <div class="sidebar-label">ચુકાદા મુખ્ય ભાગ</div>
+  <div class="nav-item" onclick="goTo(6)" id="nav6">
+    <div class="nav-num">૭</div>
+    <div class="nav-label">પુરાવા અને સાક્ષીઓ<div class="nav-sub">ફકરો ૬, ૮, ૧૦</div></div>
+  </div>
+  <div class="nav-item" onclick="goTo(7)" id="nav7">
+    <div class="nav-num">૮</div>
+    <div class="nav-label">ચુકાદા મુખ્ય ભાગ<div class="nav-sub">ફકરો ૧, ૪, ૫, ૧૧, ૧૨, ૧૭</div></div>
+  </div>
+
+  <div class="sidebar-label">આઉટપુટ</div>
+  <div class="nav-item" onclick="goTo(8)" id="nav8">
+    <div class="nav-num">૯</div>
+    <div class="nav-label">અધિકારી વિગતો<div class="nav-sub">નામ · હોદ્દો · UI કોડ</div></div>
+  </div>
+  <div class="nav-item" onclick="goTo(9)" id="nav9">
+    <div class="nav-num">૧૦</div>
+    <div class="nav-label">પૂર્વાવલોકન અને નિકાસ<div class="nav-sub">DOC · HTML · Print/PDF</div></div>
+  </div>
+</nav>
+
+<!-- ══════════════ MAIN CONTENT ══════════════ -->
+<main class="main">
+
+<!-- ╔══════════════════════════════════════════════╗
+     ║  SECTION 0: TABLE I — FILING DETAILS        ║
+     ╚══════════════════════════════════════════════╝ -->
+<div class="section-panel active" id="sec0">
+  <div class="section-header">
+    <div class="section-header-icon">📋</div>
+    <div><div class="section-title">કોષ્ટક I — દાખલ / સંસ્થાની વિગતો</div>
+    <div class="section-desc">તારીખો, સ્વચાલિત ગણતરી કરેલ અવધિ, અને એક્ઝિબિટ સંદર્ભ</div></div>
+  </div>
+
+  <div class="info-box">⚡ <strong>અવધિ</strong> (વર્ષ / માસ / દિવસ) "નોંધણી તારીખ" થી "નિર્ણય તારીખ" સુધી સ્વચાલિત ગણતરી થાય છે.</div>
+
+  <div class="card">
+    <div class="card-title">દાખલ તારીખો</div>
+    <div class="field-row">
+      <div class="field-group third">
+        <label>દાખલ થયા તારીખ <span class="req">*</span></label>
+        <input type="date" id="filed_on">
+      </div>
+      <div class="field-group third">
+        <label>નોંધણી તારીખ <span class="req">*</span></label>
+        <input type="date" id="registered_on" onchange="calcDuration()">
+      </div>
+      <div class="field-group third">
+        <label>નિર્ણય તારીખ <span class="req">*</span></label>
+        <input type="date" id="decided_on" onchange="calcDuration()">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">અવધિ <span class="auto-tag">સ્વચાલિત</span></div>
+    <div class="field-row">
+      <div class="field-group third">
+        <label>વર્ષ</label>
+        <input type="text" id="dur_years" class="auto-filled" readonly placeholder="00">
+      </div>
+      <div class="field-group third">
+        <label>માસ</label>
+        <input type="text" id="dur_months" class="auto-filled" readonly placeholder="00">
+      </div>
+      <div class="field-group third">
+        <label>દિવસ</label>
+        <input type="text" id="dur_days" class="auto-filled" readonly placeholder="00">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">એક્ઝિબિટ</div>
+    <div class="field-row">
+      <div class="field-group half">
+        <label>એક્ઝિબિટ નં.</label>
+        <input type="text" id="exhibit_no" placeholder="e.g. 1">
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-buttons">
+    <div></div>
+    <button class="btn-nav btn-next" onclick="goTo(1)">Next: Court & Case →</button>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════╗
+     ║  SECTION 1: TABLE II — COURT & CASE         ║
+     ╚══════════════════════════════════════════════╝ -->
+<div class="section-panel" id="sec1">
+  <div class="section-header">
+    <div class="section-header-icon">🏛️</div>
+    <div><div class="section-title">કોષ્ટક II — ન્યાયાલય અને કેસ વિગતો</div>
+    <div class="section-desc">ન્યાયાલય હોદ્દો, કેસ શ્રેણી, કેસ નંબર, FIR, કલમો</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">કેસ શ્રેણી</div>
+    <div class="field-row">
+      <div class="field-group full">
+        <label>કેસની શ્રેણી <span class="req">*</span></label>
+        <select id="case_category" onchange="onCategoryChange()">
+          <option value="">— શ્રેણી પસંદ કરો —</option>
+          <option value="સત્ર કેસ">સત્ર કેસ</option>
+          <option value="વિશેષ POCSO કેસ">વિશેષ POCSO કેસ</option>
+          <option value="વિશેષ એટ્રો કેસ">વિશેષ એટ્રો કેસ</option>
+          <option value="વિશેષ ચૂંટણી કેસ">વિશેષ ચૂંટણી કેસ</option>
+          <option value="વિશેષ NDPS કેસ">વિશેષ NDPS કેસ</option>
+          <option value="વિશેષ ACB કેસ">વિશેષ ACB કેસ</option>
+          <option value="other">અન્ય (નીચે લખો)</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row" id="other_cat_row" style="display:none">
+      <div class="field-group full">
+        <label>કસ્ટમ શ્રેણી લખો</label>
+        <input type="text" id="case_category_other" placeholder="e.g. Special SC/ST Case">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">ન્યાયાલય શીર્ષક</div>
+    <div class="field-row">
+      <div class="field-group full">
+        <label>ન્યાયાલયનો હોદ્દો <span class="req">*</span></label>
+        <input type="text" id="court_designation" value="વધારાના સત્ર ન્યાયાધીશ," placeholder="e.g. વધારાના સત્ર ન્યાયાધીશ,">
+        <span class="field-hint">શીર્ષકમાં દેખાય તે મુજબ — મોટા અક્ષરોમાં</span>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field-group full">
+        <label>ન્યાયાલયનું સ્થળ <span class="req">*</span></label>
+        <input type="text" id="court_place" placeholder="e.g. AMRELI AT SAVARKUNDLA" oninput="this.value=this.value.toUpperCase()">
+        <span class="field-hint">અંતિમ સહી બ્લોકમાં સ્વચાલિત ભરાશે</span>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field-group half">
+        <label>ચુકાદાની તારીખ <span class="req">*</span></label>
+        <input type="date" id="judgment_date">
+        <span class="field-hint">DD/MM/YYYY — આઉટપુટમાં મધ્યમાં</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">કેસ નંબર અને FIR</div>
+    <div class="field-row">
+      <div class="field-group half">
+        <label>કેસ નંબર <span class="req">*</span></label>
+        <input type="text" id="case_number" placeholder="e.g. 12">
+      </div>
+      <div class="field-group half">
+        <label>કેસ વર્ષ <span class="req">*</span></label>
+        <input type="text" id="case_year" placeholder="e.g. 2023">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field-group half">
+        <label>FIR નં. <span class="req">*</span></label>
+        <input type="text" id="fir_no" placeholder="e.g. 45">
+      </div>
+      <div class="field-group half">
+        <label>FIR વર્ષ <span class="req">*</span></label>
+        <input type="text" id="fir_year" placeholder="e.g. 2020">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field-group full">
+        <label>પોલીસ સ્ટેશન <span class="req">*</span></label>
+        <input type="text" id="police_station" placeholder="e.g. Savarkundla Town પોલીસ સ્ટેશન">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field-group full">
+        <label>કલમો (FIR મુજબ) <span class="req">*</span></label>
+        <input type="text" id="under_sections" placeholder="e.g. 302, 120-B IPC / 103, 61(2) BNS">
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn-nav btn-prev" onclick="goTo(0)">← પાછળ</button>
+    <button class="btn-nav btn-next" onclick="goTo(2)">આગળ: પક્ષકારો →</button>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════╗
+     ║  SECTION 2: TABLE III — PARTIES              ║
+     ╚══════════════════════════════════════════════╝ -->
+<div class="section-panel" id="sec2">
+  <div class="section-header">
+    <div class="section-header-icon">👥</div>
+    <div><div class="section-title">કોષ્ટક III — પક્ષકારો / વકીલોની વિગતો</div>
+    <div class="section-desc">રાજ્ય માટે APP અને બચાવ વકીલ</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">ફરિયાદ પક્ષ</div>
+    <div class="field-row">
+      <div class="field-group full">
+        <label>માન. APP નું નામ <span class="req">*</span></label>
+        <input type="text" id="app_name" placeholder="e.g. Mr. R. K. Sharma">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">બચાવ પક્ષ</div>
+    <div class="field-row">
+      <div class="field-group full">
+        <label>આરોપી(ઓ)નું નામ <span class="req">*</span></label>
+        <input type="text" id="accused_names_t3" placeholder="e.g. Ramesh Kumar, Suresh Kumar">
+        <span class="field-hint">બધા નામો અલ્પવિરામ દ્વારા જુદા પાડીને લખો</span>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field-group full">
+        <label>માન. વકીલનું નામ <span class="req">*</span></label>
+        <input type="text" id="advocate_names" placeholder="e.g. Mr. A. B. Patel">
+        <span class="field-hint">બધા વકીલોના નામો અલ્પવિરામ દ્વારા જુદા પાડીને લખો</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn-nav btn-prev" onclick="goTo(1)">← પાછળ</button>
+    <button class="btn-nav btn-next" onclick="goTo(3)">આગળ: મહત્વની તારીખો →</button>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════╗
+     ║  SECTION 3: TABLE IV — IMPORTANT DATES       ║
+     ╚══════════════════════════════════════════════╝ -->
+<div class="section-panel" id="sec3">
+  <div class="section-header">
+    <div class="section-header-icon">📅</div>
+    <div><div class="section-title">કોષ્ટક IV — મહત્વની તારીખો / ઘટનાઓ</div>
+    <div class="section-desc">કાર્યવાહીનો ક્રમ અને આરોપ કલમો</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">મુખ્ય તારીખો</div>
+    <div class="field-row">
+      <div class="field-group half"><label>ગુનાની તારીખ</label><input type="date" id="date_offence"></div>
+      <div class="field-group half"><label>FIR ની તારીખ</label><input type="date" id="date_fir"></div>
+    </div>
+    <div class="field-row">
+      <div class="field-group half"><label>ચાર્જશીટની તારીખ</label><input type="date" id="date_chargesheet"></div>
+      <div class="field-group half"><label>આરોપ ઘડવાની તારીખ</label><input type="date" id="date_charges_framed"></div>
+    </div>
+    <div class="field-row">
+      <div class="field-group full">
+        <label>ન્યાયાલય દ્વારા ઘડવામાં આવેલ આરોપ કલમો <span class="req">*</span></label>
+        <input type="text" id="charges_sections" placeholder="e.g. 302, 120-B IPC">
+        <span class="field-hint">ફકરો ૪, ૧૯, અને ૨૦ માં સ્વચાલિત ભરાશે</span>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field-group half"><label>પુરાવા શરૂ થવાની તારીખ</label><input type="date" id="date_evidence_start"></div>
+      <div class="field-group half"><label>ચુકાદો અનામત રાખવાની તારીખ</label><input type="date" id="date_reserved"></div>
+    </div>
+    <div class="field-row">
+      <div class="field-group half">
+        <label>ચુકાદાની તારીખ <span class="auto-tag">AUTO</span></label>
+        <input type="text" id="date_judgment_t4" class="auto-filled" readonly placeholder="વિભાગ ૧ માંથી સ્વચાલિત">
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn-nav btn-prev" onclick="goTo(2)">← પાછળ</button>
+    <button class="btn-nav btn-next" onclick="nextAfterDates()">આગળ →</button>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════╗
+     ║  SECTION 4: COMMITTAL (સત્ર કેસ Only)   ║
+     ╚══════════════════════════════════════════════╝ -->
+<div class="section-panel" id="sec4">
+  <div class="section-header">
+    <div class="section-header-icon">🔗</div>
+    <div><div class="section-title">Committal Details</div>
+    <div class="section-desc">Para 4 — Only for સત્ર કેસ category</div></div>
+  </div>
+
+  <div class="cond-box">🔒 This section is <strong>only active for સત્ર કેસ</strong>. Para 4 will be automatically inserted in the judgment. For all other case categories, this section and Para 4 are excluded entirely.</div>
+
+  <div class="card">
+    <div class="card-title">કમિટિંગ કોર્ટ અને તારીખ</div>
+    <div class="field-row">
+      <div class="field-group full">
+        <label>કમિટિંગ અધિકારીનો હોદ્દો <span class="req">*</span></label>
+        <input type="text" id="committing_officer" placeholder="e.g. Chief Judicial Magistrate, Amreli">
+        <span class="field-hint">e.g. JMFC / CJM / Magistrate designation</span>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field-group half">
+        <label>કમિટલ આદેશની તારીખ <span class="req">*</span></label>
+        <input type="date" id="date_committal">
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn-nav btn-prev" onclick="goTo(3)">← પાછળ</button>
+    <button class="btn-nav btn-next" onclick="goTo(5)">આગળ: આરોપી વિગતો →</button>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════╗
+     ║  SECTION 5: TABLE V — ACCUSED DETAILS        ║
+     ╚══════════════════════════════════════════════╝ -->
+<div class="section-panel" id="sec5">
+  <div class="section-header">
+    <div class="section-header-icon">🧑‍⚖️</div>
+    <div><div class="section-title">કોષ્ટક V — આરોપી વિગતો</div>
+    <div class="section-desc">દરેક આરોપી માટે ધરપકડ, જામીન, આરોપ, ચુકાદો, સજા</div></div>
+  </div>
+
+  <div class="info-box">નીચેના બટનનો ઉપયોગ કરીને દરેક આરોપી માટે એક હરોળ ઉમેરો. તમે અમર્યાદિત હરોળો ઉમેરી શકો છો.</div>
+
+  <div class="card" style="padding:12px">
+    <div class="tbl-builder" style="overflow-x:auto">
+      <table style="min-width:850px">
+        <thead><tr>
+          <th style="width:26px">#</th>
+          <th>આરોપીનું નામ</th>
+          <th>ધરપકડની તારીખ</th>
+          <th>જામીન પર મુક્તિની તારીખ</th>
+          <th>લગાવેલ આરોપો</th>
+          <th>નિર્દોષ / દોષિત</th>
+          <th>ફરમાવેલ સજા</th>
+          <th>કેદ અવધિ (ક.૪૨૮ ફો.ક.)</th>
+          <th style="width:26px"></th>
+        </tr></thead>
+        <tbody id="accused_tbody"></tbody>
+      </table>
+      <button class="add-row-btn" onclick="addAccusedRow()">+ આરોપીની હરોળ ઉમેરો</button>
+    </div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn-nav btn-prev" onclick="prevFromAccused()">← પાછળ</button>
+    <button class="btn-nav btn-next" onclick="goTo(6)">આગળ: પુરાવા →</button>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════╗
+     ║  SECTION 6: EVIDENCE & WITNESSES              ║
+     ╚══════════════════════════════════════════════╝ -->
+<div class="section-panel" id="sec6">
+  <div class="section-header">
+    <div class="section-header-icon">📜</div>
+    <div><div class="section-title">પુરાવા અને સાક્ષીઓ</div>
+    <div class="section-desc">સાક્ષીઓની સંખ્યા, ફરિયાદ અને બચાવ પક્ષના પુરાવા બંધ પુરશિસ એક્ઝિબિટ</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">પુરાવા શીર્ષકો</div>
+    <div class="evidence-box">
+      <div class="ev-title">(અ) ફરિયાદ પક્ષના મૌખિક પુરાવા:-</div>
+      <p>નિકાસ કરેલ દસ્તાવેજમાં વપરાશકર્તા દ્વારા કોષ્ટક દાખલ કરવાનું</p>
+    </div>
+    <div class="evidence-box">
+      <div class="ev-title">(બ) ફરિયાદ પક્ષના દસ્તાવેજી પુરાવાઓની યાદી:-</div>
+      <p>નિકાસ કરેલ દસ્તાવેજમાં વપરાશકર્તા દ્વારા કોષ્ટક દાખલ કરવાનું</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">ફકરો ૬ — સાક્ષીઓની સંખ્યા</div>
+    <div class="field-row">
+      <div class="field-group half">
+        <label>ફરિયાદ પક્ષના કુલ સાક્ષીઓની સંખ્યા <span class="req">*</span></label>
+        <input type="text" id="total_witnesses" placeholder="e.g. 8">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">ફકરો ૮ — ફરિયાદ પક્ષ દ્વારા પુરાવા બંધ પુરશિસ</div>
+    <div class="field-row">
+      <div class="field-group half">
+        <label>Prosecution Closing Pursis એક્ઝિબિટ નં. <span class="req">*</span></label>
+        <input type="text" id="prosecution_closing_exhibit" placeholder="e.g. 45">
+        <span class="field-hint">ફકરો ૮ માં સ્વચાલિત ભરાશે</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">ફકરો ૧૦ — બચાવ પક્ષ દ્વારા પુરાવા બંધ પુરશિસ</div>
+    <div class="field-row">
+      <div class="field-group half">
+        <label>Defence Closing Pursis એક્ઝિબિટ નં. <span class="req">*</span></label>
+        <input type="text" id="defence_closing_exhibit" placeholder="e.g. 56">
+        <span class="field-hint">ફકરો ૧૦ માં સ્વચાલિત ભરાશે</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn-nav btn-prev" onclick="goTo(5)">← પાછળ</button>
+    <button class="btn-nav btn-next" onclick="goTo(7)">આગળ: ચુકાદા મુખ્ય ભાગ →</button>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════╗
+     ║  SECTION 7: JUDGMENT BODY                     ║
+     ╚══════════════════════════════════════════════╝ -->
+<div class="section-panel" id="sec7">
+  <div class="section-header">
+    <div class="section-header-icon">✍️</div>
+    <div><div class="section-title">ચુકાદા મુખ્ય ભાગ</div>
+    <div class="section-desc">ફકરો ૧, ૫, ૬, ૧૩, ૧૪, અને ૧૯ માં ખાલી જગ્યાઓ</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">ફકરો ૧ — FIR ના હકીકતો</div>
+    <div class="field-row">
+      <div class="field-group full">
+        <label>FIR ના હકીકતો (ગુજરાતી / અંગ્રેજી) <span class="req">*</span></label>
+        <textarea id="fir_facts" rows="7" placeholder="અહીં FIR ના હકીકતો ગુજરાતી અથવા અંગ્રેજી લિપિમાં પેસ્ટ કરો..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">ફકરો ૪ — તહોમતનામુ આંક</div>
+    <div class="info-box">કલમો are auto-fetched from Table IV "ન્યાયાલય દ્વારા ઘડવામાં આવેલ આરોપ કલમો". Only the Exhibit number needs to be entered.</div>
+    <div class="field-row">
+      <div class="field-group half">
+        <label>આરોપ કલમો <span class="auto-tag">સ્વચાલિત</span></label>
+        <input type="text" id="para5_sections_display" class="auto-filled" readonly placeholder="કોષ્ટક IV માંથી સ્વચાલિત">
+      </div>
+      <div class="field-group half">
+        <label>Charges એક્ઝિબિટ નં. <span class="req">*</span></label>
+        <input type="text" id="charges_exhibit" placeholder="e.g. 5">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">ફકરો ૫ — આરોપીના નિવેદન આંક</div>
+    <div class="info-box">એક આરોપી: એક એક્ઝિબિટ નં. લખો (દા.ત. "૧૮"). બહુવિધ આરોપી: શ્રેણી લખો (દા.ત. "૧૮ થી ૨૨").</div>
+    <div class="field-row">
+      <div class="field-group full">
+        <label>આરોપીના નિવેદનનાં એક્ઝિબિટ <span class="req">*</span></label>
+        <input type="text" id="stmt_exhibit" placeholder='e.g. "18" or "18 to 22"'>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">ફકરો ૧૧ — ફરિયાદ પક્ષની વધારાની દલીલો</div>
+    <div class="field-row">
+      <div class="field-group full">
+        <label>APP દ્વારા વધારાની દલીલો (જો કોઈ હોય)</label>
+        <textarea id="para13_extra" rows="4" placeholder="વૈકલ્પિક: કેસના હકીકતો અને સંજોગો મુજબ વધારાની ફરિયાદ દલીલો ઉમેરો..."></textarea>
+        <span class="field-hint">કોઈ વધારાની દલીલો ન હોય તો ખાલી રાખો</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">ફકરો ૧૨ — બચાવ પક્ષની વધારાની દલીલો</div>
+    <div class="field-row">
+      <div class="field-group full">
+        <label>બચાવ પક્ષ દ્વારા વધારાની દલીલો (જો કોઈ હોય)</label>
+        <textarea id="para14_extra" rows="4" placeholder="વૈકલ્પિક: કેસના હકીકતો અને સંજોગો મુજબ વધારાની બચાવ દલીલો ઉમેરો..."></textarea>
+        <span class="field-hint">કોઈ વધારાની દલીલો ન હોય તો ખાલી રાખો</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">ફકરો ૧૭ — ન્યાયિક અવલોકનો</div>
+    <div class="field-row">
+      <div class="field-group full">
+        <label>અવલોકનો / વિશ્લેષણ <span class="req">*</span></label>
+        <textarea id="observations" rows="6" placeholder="અહીં ન્યાયિક અવલોકનો, વિશ્લેષણ, અને તર્ક દાખલ કરો..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn-nav btn-prev" onclick="goTo(6)">← પાછળ</button>
+    <button class="btn-nav btn-next" onclick="goTo(8)">આગળ: અધિકારી વિગતો →</button>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════╗
+     ║  SECTION 8: OFFICER DETAILS                   ║
+     ╚══════════════════════════════════════════════╝ -->
+<div class="section-panel" id="sec8">
+  <div class="section-header">
+    <div class="section-header-icon">🪪</div>
+    <div><div class="section-title">અધિકારી વિગતો</div>
+    <div class="section-desc">પૂર્વ-ભરેલ ડિફોલ્ટ — સાથીદારો માટે સંપાદનયોગ્ય</div></div>
+  </div>
+
+  <div class="info-box">તમારી વિગતો નીચે પૂર્વ-ભરેલ છે. જો કોઈ સાથીદાર આ ટેમ્પલેટ વાપરે, તો તે આ ફીલ્ડ્સ સરળતાથી બદલી શકે છે. તમારી વિગતો પુનઃસ્થાપિત કરવા <strong>"ડિફોલ્ટ પર રીસેટ"</strong> ક્લિક કરો.</div>
+
+  <div class="card">
+    <div class="card-title">ન્યાયિક અધિકારી
+      <button class="reset-default-btn" style="float:right" onclick="resetOfficerDefaults()">🔄 ડિફોલ્ટ પર રીસેટ</button>
+    </div>
+    <div class="field-row">
+      <div class="field-group full">
+        <label>અધિકારીનું નામ (સહી બ્લોકમાં દેખાય તે મુજબ) <span class="req">*</span></label>
+        <input type="text" id="officer_name" value="SACHIN S. C. SETHI">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field-group full">
+        <label>અધિકારીનો હોદ્દો <span class="req">*</span></label>
+        <input type="text" id="officer_designation" value="Additional Sessions & Special Pocso/NDPS/ACB/Atro Judge,">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field-group half">
+        <label>U.I. કોડ <span class="req">*</span></label>
+        <input type="text" id="officer_ui_code" value="GJ01540">
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn-nav btn-prev" onclick="goTo(7)">← પાછળ</button>
+    <button class="btn-nav btn-next" onclick="goTo(9)">પૂર્વાવલોકન અને નિકાસ →</button>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════╗
+     ║  SECTION 9: PREVIEW & EXPORT                  ║
+     ╚══════════════════════════════════════════════╝ -->
+<div class="section-panel" id="sec9">
+  <div class="section-header">
+    <div class="section-header-icon">📄</div>
+    <div><div class="section-title">પૂર્વાવલોકન અને નિકાસ</div>
+    <div class="section-desc">ચુકાદાની સમીક્ષા કરો અને તમારા પસંદગીના ફોર્મેટમાં ડાઉનલોડ કરો</div></div>
+  </div>
+
+  <div class="preview-actions">
+    <button class="btn btn-gold" onclick="downloadDoc()">📥 DOC ડાઉનલોડ</button>
+    <button class="btn btn-green" onclick="downloadODT()">📗 HTML ડાઉનલોડ (LibreOffice માં ખોલો)</button>
+    <button class="btn btn-maroon" onclick="window.print()">🖨 છાપો / PDF</button>
+    <button class="btn btn-outline" style="color:var(--navy);border-color:var(--navy)" onclick="refreshPreview()">🔄 પૂર્વાવલોકન રીફ્રેશ</button>
+  </div>
+
+  <div class="preview-doc" id="preview-content">
+    <p style="color:#999;text-align:center;padding:40px 0;font-style:italic">સંપૂર્ણ ચુકાદા પૂર્વાવલોકન જનરેટ કરવા "પૂર્વાવલોકન રીફ્રેશ" ક્લિક કરો.</p>
+  </div>
+</div>
+
+</main>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     JAVASCRIPT
+     ══════════════════════════════════════════════════════════ -->
+<script>
+// ═══════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════
+let currentSection = 0;
+
+function goTo(idx) {
+  document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec' + idx).classList.add('active');
+  document.getElementById('nav' + idx).classList.add('active');
+  currentSection = idx;
+  if (idx === 9) refreshPreview();
+  syncAutoFields();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nextAfterDates() {
+  // If સત્ર કેસ, go to Committal; else skip to Table V
+  goTo(isSessionsCase() ? 4 : 5);
+}
+
+function prevFromAccused() {
+  goTo(isSessionsCase() ? 4 : 3);
+}
+
+function clearAll() {
+  if (!confirm('બધો દાખલ કરેલ ડેટા ભૂંસવો અને બધા ફીલ્ડ્સ રીસેટ કરવા?')) return;
+  document.querySelectorAll('input[type="text"], input[type="date"], input[type="number"], textarea').forEach(el => {
+    if (!el.classList.contains('auto-filled') || el.id === 'dur_years' || el.id === 'dur_months' || el.id === 'dur_days' || el.id === 'date_judgment_t4' || el.id === 'para5_sections_display') {
+      el.value = '';
+    }
+  });
+  document.querySelectorAll('select').forEach(el => el.selectedIndex = 0);
+  document.getElementById('accused_tbody').innerHTML = '';
+  document.getElementById('other_cat_row').style.display = 'none';
+  document.getElementById('dur_years').value = '';
+  document.getElementById('dur_months').value = '';
+  document.getElementById('dur_days').value = '';
+  resetOfficerDefaults();
+  onCategoryChange();
+  goTo(0);
+}
+
+// ═══════════════════════════════════════
+//  AUTO CALCULATIONS
+// ═══════════════════════════════════════
+function calcDuration() {
+  const r = g('registered_on'), d = g('decided_on');
+  if (!r || !d) return;
+  let start = new Date(r), end = new Date(d);
+  if (end < start) return;
+  let years = end.getFullYear() - start.getFullYear();
+  let months = end.getMonth() - start.getMonth();
+  let days = end.getDate() - start.getDate();
+  if (days < 0) {
+    months--;
+    const prev = new Date(end.getFullYear(), end.getMonth(), 0);
+    days += prev.getDate();
+  }
+  if (months < 0) { years--; months += 12; }
+  document.getElementById('dur_years').value = String(years).padStart(2, '0');
+  document.getElementById('dur_months').value = String(months).padStart(2, '0');
+  document.getElementById('dur_days').value = String(days).padStart(2, '0');
+}
+
+function syncAutoFields() {
+  // Judgment date from Section 1 → Table IV
+  const jd = g('judgment_date');
+  if (jd) document.getElementById('date_judgment_t4').value = fmtDate(jd);
+
+  // Charges sections → Para 5 display
+  const cs = g('charges_sections');
+  if (cs) document.getElementById('para5_sections_display').value = cs;
+}
+
+// ═══════════════════════════════════════
+//  CASE CATEGORY
+// ═══════════════════════════════════════
+function onCategoryChange() {
+  const v = g('case_category');
+  document.getElementById('other_cat_row').style.display = v === 'other' ? 'flex' : 'none';
+
+  // Show/hide committal section in sidebar
+  const nav4 = document.getElementById('nav4');
+  if (v === 'સત્ર કેસ') {
+    nav4.classList.remove('hidden-section');
+  } else {
+    nav4.classList.add('hidden-section');
+  }
+}
+
+function isSessionsCase() {
+  return g('case_category') === 'સત્ર કેસ';
+}
+
+function getCaseCategory() {
+  const v = g('case_category');
+  if (v === 'other') return g('case_category_other') || '[___]';
+  return v || '[___]';
+}
+
+// ═══════════════════════════════════════
+//  TABLE V — ACCUSED ROWS
+// ═══════════════════════════════════════
+function addAccusedRow() {
+  const tbody = document.getElementById('accused_tbody');
+  const idx = tbody.rows.length + 1;
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td style="text-align:center">${idx}</td>
+    <td><input type="text" class="acc-name" placeholder="પૂરું નામ" style="min-width:110px"></td>
+    <td><input type="date" style="min-width:120px"></td>
+    <td><input type="date" style="min-width:120px"></td>
+    <td><input type="text" placeholder="કલમો" style="min-width:90px"></td>
+    <td><select style="min-width:100px"><option value="">—</option><option>નિર્દોષ</option><option>દોષિત</option></select></td>
+    <td><input type="text" placeholder="e.g. 7 yrs RI" style="min-width:90px"></td>
+    <td><input type="text" placeholder="e.g. 1Y 2M 3D" style="min-width:90px"></td>
+    <td><button class="del-btn" onclick="this.closest('tr').remove();renumAccused()">✕</button></td>`;
+  tbody.appendChild(tr);
+}
+
+function renumAccused() {
+  document.querySelectorAll('#accused_tbody tr').forEach((r, i) => r.cells[0].textContent = i + 1);
+}
+
+// ═══════════════════════════════════════
+//  OFFICER DEFAULTS
+// ═══════════════════════════════════════
+function resetOfficerDefaults() {
+  document.getElementById('officer_name').value = 'SACHIN S. C. SETHI';
+  document.getElementById('officer_designation').value = 'Additional Sessions & Special Pocso/NDPS/ACB/Atro Judge,';
+  document.getElementById('officer_ui_code').value = 'GJ01540';
+}
+
+// ═══════════════════════════════════════
+//  HELPER FUNCTIONS
+// ═══════════════════════════════════════
+function g(id) { return (document.getElementById(id) || {}).value || ''; }
+
+function fmtDate(dateStr) {
+  if (!dateStr) return '[___________]';
+  const parts = dateStr.split('-');
+  if (parts.length !== 3) return dateStr;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+function ordinalDate(dateStr) {
+  if (!dateStr) return '[___________]';
+  const [y, m, d] = dateStr.split('-');
+  const day = parseInt(d);
+  const sfx = ['th','st','nd','rd'];
+  const v = day % 100;
+  const ord = sfx[(v - 20) % 10] || sfx[v] || sfx[0];
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  return `${day}${ord} day of ${months[parseInt(m) - 1]} ${y}`;
+}
+
+function b(s) { return s || '[___________]'; }
+
+function getAccusedNamesFromTableV() {
+  const rows = document.querySelectorAll('#accused_tbody tr');
+  const names = [];
+  rows.forEach(r => {
+    const n = r.querySelector('input.acc-name');
+    if (n && n.value.trim()) names.push(n.value.trim());
+  });
+  return names.length ? names.join(' and ') : '[___________]';
+}
+
+// ═══════════════════════════════════════
+//  PREVIEW GENERATOR
+// ═══════════════════════════════════════
+function refreshPreview() {
+  syncAutoFields();
+
+  const cat = getCaseCategory();
+  const catUpper = cat.toUpperCase();
+  const caseNum = b(g('case_number'));
+  const caseYear = b(g('case_year'));
+  const firNo = b(g('fir_no'));
+  const firYear = b(g('fir_year'));
+  const ps = b(g('police_station'));
+  const underSec = b(g('under_sections'));
+  const chargeSec = b(g('charges_sections'));
+  const courtDesg = g('court_designation') || 'વધારાના સત્ર ન્યાયાધીશ,';
+  const courtPlace = g('court_place') || '[___________]';
+  const appName = b(g('app_name'));
+  const accusedT3 = b(g('accused_names_t3'));
+  const advocateT3 = b(g('advocate_names'));
+  const judgDate = g('judgment_date') || g('decided_on') || '';
+  const decidedOn = g('decided_on') || '';
+  const filedOn = g('filed_on') || '';
+  const regOn = g('registered_on') || '';
+  const durY = g('dur_years') || '__';
+  const durM = g('dur_months') || '__';
+  const durD = g('dur_days') || '__';
+  const exhibitNo = g('exhibit_no') || '';
+  const witnesses = b(g('total_witnesses'));
+  const prosClosingExh = b(g('prosecution_closing_exhibit'));
+  const defClosingExh = b(g('defence_closing_exhibit'));
+  const chargesExh = b(g('charges_exhibit'));
+  const stmtExh = b(g('stmt_exhibit'));
+  const observations = g('observations') || '[વપરાશકર્તા દ્વારા અવલોકનો ઉમેરવાના]';
+  const firFacts = g('fir_facts') || '';
+  const para13Extra = g('para13_extra');
+  const para14Extra = g('para14_extra');
+  const accusedNames = getAccusedNamesFromTableV();
+  const committingOfficer = b(g('committing_officer'));
+  const dateCommittal = fmtDate(g('date_committal'));
+  const officerName = g('officer_name') || 'SACHIN S. C. SETHI';
+  const officerDesig = g('officer_designation') || 'Additional Sessions & Special Pocso/NDPS/ACB/Atro Judge,';
+  const officerUI = g('officer_ui_code') || 'GJ01540';
+
+  // Para 13 with optional extra
+  const para13Insert = para13Extra ? ` ${para13Extra}` : '';
+  // Para 14 with optional extra
+  const para14Insert = para14Extra ? ` ${para14Extra}` : '';
+
+  // Build Table V accused rows for preview
+  let accusedRows = '';
+  const accTbody = document.querySelectorAll('#accused_tbody tr');
+  if (!accTbody.length) {
+    accusedRows = `<tr><td style="border:1px solid #000;padding:5px">[___]</td><td style="border:1px solid #000;padding:5px"></td><td style="border:1px solid #000;padding:5px"></td><td style="border:1px solid #000;padding:5px">${underSec}</td><td style="border:1px solid #000;padding:5px"></td><td style="border:1px solid #000;padding:5px"></td><td style="border:1px solid #000;padding:5px"></td></tr>`;
+  } else {
+    accTbody.forEach((r, i) => {
+      const c = r.cells;
+      const bs = 'border:1px solid #000;padding:5px';
+      accusedRows += `<tr>
+        <td style="${bs}">${c[1]?.querySelector('input')?.value || ''}</td>
+        <td style="${bs}">${fmtDate(c[2]?.querySelector('input')?.value)}</td>
+        <td style="${bs}">${fmtDate(c[3]?.querySelector('input')?.value)}</td>
+        <td style="${bs}">${c[4]?.querySelector('input')?.value || underSec}</td>
+        <td style="${bs}">${c[5]?.querySelector('select')?.value || ''}</td>
+        <td style="${bs}">${c[6]?.querySelector('input')?.value || ''}</td>
+        <td style="${bs}">${c[7]?.querySelector('input')?.value || ''}</td>
+      </tr>`;
+    });
+  }
+
+  // Para 4 conditional
+  const para4 = isSessionsCase() ? `<p style="text-align:justify;margin-bottom:14px"><strong>૪.</strong> Thereupon the present case was committed to this court by Ld. ${committingOfficer} vide committal order dated ${dateCommittal}. Upon Committal the case was numbered and registered as સત્ર કેસ and the proceedings started therein.</p>` : '';
+
+  const html = `
+<div style="font-family:'Lohit Gujarati','Noto Sans Gujarati',sans-serif;font-size:13pt;line-height:1.5;color:#000">
+
+<!-- TABLE I -->
+<table class="ptbl" style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:13pt" border="1" cellpadding="5" cellspacing="0">
+  <tr><th colspan="3" style="text-align:center;font-size:13pt;border:1px solid #000;padding:5px;background:#f0f0f0">કોષ્ટક I<br>દાખલ / સંસ્થાની વિગતો</th></tr>
+  <tr>
+    <td rowspan="5" style="width:22%;vertical-align:middle;text-align:center;border:1px solid #000;padding:5px">&nbsp;<br>&nbsp;<br>&nbsp;<br>&nbsp;</td>
+    <td style="width:39%;border:1px solid #000;padding:5px">Filed on&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</td>
+    <td style="width:39%;border:1px solid #000;padding:5px">${fmtDate(filedOn)}</td>
+  </tr>
+  <tr>
+    <td style="border:1px solid #000;padding:5px">Registered on :</td>
+    <td style="border:1px solid #000;padding:5px">${fmtDate(regOn)}</td>
+  </tr>
+  <tr>
+    <td style="border:1px solid #000;padding:5px">Decided on&nbsp;&nbsp;&nbsp;&nbsp;:</td>
+    <td style="border:1px solid #000;padding:5px">${fmtDate(decidedOn)}</td>
+  </tr>
+  <tr>
+    <td style="border:1px solid #000;padding:5px">Duration&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</td>
+    <td style="border:1px solid #000;padding:5px">
+      <table style="width:100%;border-collapse:collapse" border="1" cellpadding="3" cellspacing="0">
+        <tr style="text-align:center;font-size:12pt">
+          <td style="border:1px solid #000;padding:3px;width:33%">Years</td>
+          <td style="border:1px solid #000;padding:3px;width:33%">Months</td>
+          <td style="border:1px solid #000;padding:3px;width:34%">Days</td>
+        </tr>
+        <tr style="text-align:center">
+          <td style="border:1px solid #000;padding:3px">${durY}</td>
+          <td style="border:1px solid #000;padding:3px">${durM}</td>
+          <td style="border:1px solid #000;padding:3px">${durD}</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td style="border:1px solid #000;padding:5px">Exhibit&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</td>
+    <td style="border:1px solid #000;padding:5px">${exhibitNo || ''}</td>
+  </tr>
+</table>
+
+<!-- NATIONAL EMBLEM -->
+<div style="text-align:center;margin:16px 0 8px">
+  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Emblem_of_India.svg/120px-Emblem_of_India.svg.png"
+       alt="Indian National Emblem" style="width:2cm;height:2cm;object-fit:contain"
+       onerror="this.outerHTML='<div style=\\'font-size:10pt;color:#666\\'>[Indian National Emblem — 2cm × 2cm]</div>'">
+</div>
+
+<!-- COURT TITLE -->
+<p style="text-align:center;font-weight:bold;text-transform:uppercase;margin-bottom:2px;font-size:13pt">${courtDesg} ની અદાલતમાં</p>
+<p style="text-align:center;font-weight:bold;text-transform:uppercase;margin-bottom:8px;font-size:13pt">${courtPlace}</p>
+<p style="text-align:center;margin-bottom:14px;font-size:13pt">[ચુકાદાની તારીખ: ${judgDate ? fmtDate(judgDate) : '________'}]</p>
+
+<!-- TABLE II -->
+<table class="ptbl" style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:13pt" border="1" cellpadding="5" cellspacing="0">
+  <tr><th colspan="2" style="text-align:center;font-size:13pt;border:1px solid #000;padding:5px;background:#f0f0f0">કોષ્ટક II<br>કેસ વિગતો</th></tr>
+  <tr><td colspan="2" style="text-align:center;font-weight:bold;border:1px solid #000;padding:5px">${catUpper} NO. ${caseNum} OF ${caseYear}</td></tr>
+  <tr><td colspan="2" style="text-align:center;border:1px solid #000;padding:5px">ઉદ્ભવેલ</td></tr>
+  <tr><td style="width:45%;border:1px solid #000;padding:5px">FIR નં.</td><td style="width:55%;border:1px solid #000;padding:5px">: ${firNo} of ${firYear}</td></tr>
+  <tr><td style="border:1px solid #000;padding:5px">પોલીસ સ્ટેશન</td><td style="border:1px solid #000;padding:5px">: ${ps}</td></tr>
+  <tr><td style="border:1px solid #000;padding:5px">Under કલમો</td><td style="border:1px solid #000;padding:5px">: ${underSec}</td></tr>
+</table>
+
+<br>
+
+<!-- TABLE III -->
+<table class="ptbl" style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:13pt" border="1" cellpadding="5" cellspacing="0">
+  <tr><th colspan="2" style="text-align:center;font-size:13pt;border:1px solid #000;padding:5px;background:#f0f0f0">કોષ્ટક III<br>પક્ષકારો / વકીલોની વિગતો</th></tr>
+  <tr><td style="width:30%;border:1px solid #000;padding:5px">ફરિયાદી</td><td style="width:70%;border:1px solid #000;padding:5px">ગુજરાત રાજ્ય</td></tr>
+  <tr><td style="border:1px solid #000;padding:5px">પ્રતિનિધિત્વ</td><td style="border:1px solid #000;padding:5px">રાજ્ય માટે માન. APP ${appName}</td></tr>
+  <tr><td style="border:1px solid #000;padding:5px">આરોપી</td><td style="border:1px solid #000;padding:5px">${accusedT3}</td></tr>
+  <tr><td style="border:1px solid #000;padding:5px">પ્રતિનિધિત્વ</td><td style="border:1px solid #000;padding:5px">આરોપી માટે માન. વકીલ ${advocateT3}</td></tr>
+</table>
+
+<br>
+
+<!-- TABLE IV -->
+<table class="ptbl" style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:13pt" border="1" cellpadding="5" cellspacing="0">
+  <tr><th colspan="2" style="text-align:center;font-size:13pt;border:1px solid #000;padding:5px;background:#f0f0f0">કોષ્ટક IV<br>મહત્વની તારીખો / ઘટનાઓ</th></tr>
+  <tr><td style="width:55%;border:1px solid #000;padding:5px">ગુનાની તારીખ</td><td style="width:45%;border:1px solid #000;padding:5px">${fmtDate(g('date_offence'))}</td></tr>
+  <tr><td style="border:1px solid #000;padding:5px">FIR ની તારીખ</td><td style="border:1px solid #000;padding:5px">${fmtDate(g('date_fir'))}</td></tr>
+  <tr><td style="border:1px solid #000;padding:5px">ચાર્જશીટની તારીખ</td><td style="border:1px solid #000;padding:5px">${fmtDate(g('date_chargesheet'))}</td></tr>
+  <tr><td style="border:1px solid #000;padding:5px">આરોપ ઘડવાની તારીખ</td><td style="border:1px solid #000;padding:5px">${fmtDate(g('date_charges_framed'))}</td></tr>
+  <tr><td style="border:1px solid #000;padding:5px">ન્યાયાલય દ્વારા ઘડવામાં આવેલ આરોપ કલમો</td><td style="border:1px solid #000;padding:5px">${chargeSec}</td></tr>
+  <tr><td style="border:1px solid #000;padding:5px">પુરાવા શરૂ થવાની તારીખ</td><td style="border:1px solid #000;padding:5px">${fmtDate(g('date_evidence_start'))}</td></tr>
+  <tr><td style="border:1px solid #000;padding:5px">ચુકાદો અનામત રાખવાની તારીખ</td><td style="border:1px solid #000;padding:5px">${fmtDate(g('date_reserved'))}</td></tr>
+  <tr><td style="border:1px solid #000;padding:5px">ચુકાદાની તારીખ</td><td style="border:1px solid #000;padding:5px">${judgDate ? fmtDate(judgDate) : '[___________]'}</td></tr>
+  <tr><td style="border:1px solid #000;padding:5px">સજાના આદેશની તારીખ, જો કોઈ હોય</td><td style="border:1px solid #000;padding:5px">અંતિમ આદેશ મુજબ.</td></tr>
+</table>
+
+<br>
+
+<!-- TABLE V -->
+<table class="ptbl" style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:11pt" border="1" cellpadding="5" cellspacing="0">
+  <tr><th colspan="7" style="text-align:center;font-size:13pt;border:1px solid #000;padding:5px;background:#f0f0f0">કોષ્ટક V<br>આરોપી વિગતો</th></tr>
+  <tr>
+    <th style="font-size:10pt;border:1px solid #000;padding:5px">આરોપીનું નામ</th>
+    <th style="font-size:10pt;border:1px solid #000;padding:5px">ધરપકડની તારીખ</th>
+    <th style="font-size:10pt;border:1px solid #000;padding:5px">જામીન પર મુક્તિની તારીખ</th>
+    <th style="font-size:10pt;border:1px solid #000;padding:5px">લગાવેલ આરોપો</th>
+    <th style="font-size:10pt;border:1px solid #000;padding:5px">Whether નિર્દોષ or દોષિત</th>
+    <th style="font-size:10pt;border:1px solid #000;padding:5px">ફરમાવેલ સજા</th>
+    <th style="font-size:10pt;border:1px solid #000;padding:5px">કલમ ૪૨૮ ફો.ક. ના હેતુ માટે કામ દરમિયાન ભોગવેલ કેદ અવધિ</th>
+  </tr>
+  ${accusedRows}
+</table>
+
+<br>
+
+<!-- EVIDENCE CAPTIONS -->
+<p style="text-align:left;font-weight:bold;text-transform:uppercase;margin-bottom:6px">(A) Prosecution oral evidence:-</p>
+<p style="color:#888;font-style:italic;font-size:12pt;margin-bottom:14px">[અહીં કોષ્ટક દાખલ કરવાનું]</p>
+
+<p style="text-align:left;font-weight:bold;text-transform:uppercase;margin-bottom:6px">(B) List of Prosecution documentary evidence:-</p>
+<p style="color:#888;font-style:italic;font-size:12pt;margin-bottom:14px">[અહીં કોષ્ટક દાખલ કરવાનું]</p>
+
+<br>
+
+<!-- JUDGMENT HEADING -->
+<p style="text-align:center;font-weight:bold;font-size:13pt;margin-bottom:14px">-: ચુ કા દો :-</p>
+
+<!-- PARA 1 — FIR FACTS (blank: fir_facts) -->
+<p style="text-align:justify;margin-bottom:14px"><strong>૧.</strong> ટૂંકમાં ફરિયાદ પક્ષના કેસની હકીકત નીચે મુજબ છે:</p>
+${firFacts ? '<p style="text-align:justify;margin-bottom:14px">' + firFacts + '</p>' : '<p style="color:#888;font-style:italic;margin-bottom:14px">[FIR ના હકીકતો અહીં પેસ્ટ કરવાના છે]</p>'}
+
+<!-- PARA 2 — FIR No auto-fetch -->
+<p style="text-align:justify;margin-bottom:14px"><strong>૨.</strong> આ સંજોગોમાં, ઉપરોક્ત નિવેદન ઉપર આરોપી(ઓ) વિરુદ્ધ ઉપરોક્ત ગુનાઓ કરવા બદલ હાલના કેસની એફ.આઇ.આર. નોંધણી નં. ${firNo} ઓફ ${firYear} મુજબ નોંધવામાં આવી હતી.</p>
+
+<!-- PARA 3 — Fixed text -->
+<p style="text-align:justify;margin-bottom:14px"><strong>૩.</strong> કેસની નોંધણી બાદ હાલના કેસમાં તપાસ શરૂ થઈ. સ્થળની તપાસ કરવામાં આવી, સાક્ષીઓ / ભોગ બનનારના નિવેદનો નોંધવામાં આવ્યા. આરોપી(ઓ)ની ધરપકડ કરવામાં આવી. ત્યારબાદ હાલના આરોપી(ઓ) વિરુદ્ધ કેસ જણાતા ફોજદારી કાર્યરીતિ સંહિતાની (હવે પછી ટૂંકમાં 'સંહિતા' તરીકે ઓળખાશે) કલમ ૧૭૩/ભારતીય નાગરિક સુરક્ષા સંહિતાની (હવે પછી ટૂંકમાં 'BNSS' તરીકે ઓળખાશે) કલમ ૧૯૩ હેઠળ 'ફાઇનલ રિપોર્ટ' દાખલ કરવામાં આવ્યો. સંહિતાની કલમ ૨૦૭ / BNSS ની કલમ ૨૩૦ હેઠળ પરિકલ્પિત મુજબ ફાઇનલ રિપોર્ટની નકલો આરોપીને મફતમાં પૂરી પાડવામાં આવી.</p>
+
+<!-- CONDITIONAL PARA — Sessions Case only (committal) -->
+${isSessionsCase() ? '<p style="text-align:justify;margin-bottom:14px">ત્યારબાદ હાલનો કેસ માન. ' + committingOfficer + ' દ્વારા કમિટલ આદેશ તા. ' + dateCommittal + ' થી આ ન્યાયાલયમાં કમિટ કરવામાં આવ્યો. કમિટલ થતાં કેસને સત્ર કેસ તરીકે નંબર અને નોંધણી કરવામાં આવ્યો અને તેમાં કાર્યવાહી શરૂ થઈ.</p>' : ''}
+
+<!-- PARA 4 — Charges: auto-fetch sections + exhibit blank -->
+<p style="text-align:justify;margin-bottom:14px"><strong>૪.</strong> આરોપી(ઓ) વિરુદ્ધ પ્રથમ દર્શનીય કેસ જણાતા તેઓની વિરૂધ્ધ કલમો ${chargeSec} મુજબ આંક-: ${chargesExh} થી તહોમતનામુ ઘડવામા આવેલ.</p>
+
+<!-- PARA 5 — Accused statement exhibit blank -->
+<p style="text-align:justify;margin-bottom:14px"><strong>પ.</strong> તહોમતનામુ આરોપી(ઓ)ને વાંચી સંભળાવવામાં અને સમજાવવામાં આવ્યુ, જેના ઉપર આરોપી(ઓ)એ દોષિત ન હોવાનું જણાવ્યું અને સંહિતાની કલમ ૨૨૮/BNSS ની કલમ ૨૫૧ હેઠળ પરિકલ્પિત મુજબ તેમના નિવેદનો આંક-: ${stmtExh} થી કેસ આગળ ચલાવવાની માગણી કરી.</p>
+
+<!-- PARA 6 — Witness count blank -->
+<p style="text-align:justify;margin-bottom:14px"><strong>૬.</strong> પોતાનો કેસ સાબિત કરવા માટે, ફરિયાદ પક્ષે કુલ ${witnesses} સાક્ષીઓની તપાસ કરી છે. જે નીચે મુજબ છે.</p>
+
+<!-- PARA 7 — Gujarati depositions placeholder -->
+<p style="color:#888;font-style:italic;margin-bottom:14px">[અહીં ગુજરાતી જુબાનીઓ દાખલ કરો - ફકરો નં. ૭. આગળ ક્રમાંક ચાલુ ક્રમ મુજબ અથવા ૭.૧, ૭.૨ વગેરે મુજબ વપરાશકર્તા દ્વારા ક્રમબદ્ધ કરવાના]</p>
+
+<!-- PARA 8 — Prosecution closing exhibit auto-fetch -->
+<p style="text-align:justify;margin-bottom:14px"><strong>૮.</strong> આ સંજોગોમાં ફરિયાદ પક્ષે ઉપરોક્ત તમામ સાક્ષીઓની તપાસ કરી અને ત્યારબાદ પુરાવા બંધ પુરશિસ આંક: ${prosClosingExh} થી પોતાનો પુરાવો બંધ કરવાનુ જાહેર કરેલ છે.</p>
+
+<!-- PARA 9 — Fixed text (u/s 313) -->
+<p style="text-align:justify;margin-bottom:14px"><strong>૯.</strong> ઉપરોક્ત સંજોગોમાં આરોપીના નિવેદનો સંહિતાની કલમ ૩૧૩ / BNSS ની કલમ ૩૫૧ હેઠળ નોંધવામાં આવ્યા જેમાં સમગ્ર દોષારોપણ પુરાવા આરોપી(ઓ) સમક્ષ મૂકવામાં આવ્યા પરંતુ આરોપી(ઓ)એ આક્ષેપ નકાર્યા અને હાલના કેસમાં પોતાની/પોતાનું ખોટું ફસાવવાનું જણાવ્યું.</p>
+
+<!-- PARA 10 — Defence closing exhibit auto-fetch -->
+<p style="text-align:justify;margin-bottom:14px"><strong>૧૦.</strong> ત્યારબાદ, આરોપી(ઓ)એ પુરશિસ આંક- ${defClosingExh} થી પોતાના પુરાવા બંધ કર્યા.</p>
+
+<!-- PARA 11 — APP arguments + optional extra -->
+<p style="text-align:justify;margin-bottom:14px"><strong>૧૧.</strong> દલીલો અન્વયે સરકાર તરફે વિ.એપીપીશ્રીએ ભારપૂર્વક રજૂઆત કરી છે કે ફરિયાદ પક્ષે ઉપર ઉલ્લેખિત તમામ સાક્ષીઓની તપાસ કરીને આરોપી વિરુદ્ધ વાજબી શંકાના પડછાયાની બહાર પોતાનો કેસ સંપૂર્ણપણે સાબિત કર્યો છે. તેમણે વધુમાં રજૂઆત કરી છે કે આવા સંજોગોમાં થોડા સાક્ષીઓની પ્રતિકૂળતા ફરિયાદ પક્ષના કેસને સીધે સીધો નકારવા માટે સક્ષમ નથી.${para13Insert} આમ, તેમણે પ્રાર્થના કરી છે કે આરોપીને દોષિત ઠેરવવામાં આવે અને શક્ય તેટલી કડક સજા ફરમાવવામાં આવે.</p>
+
+<!-- PARA 12 — Defence arguments + optional extra -->
+<p style="text-align:justify;margin-bottom:14px"><strong>૧૨.</strong> તેનાથી વિપરીત, આરોપી(ઓ) તરફે વિ.વ.શ્રીએ ભારપૂર્વક રજૂઆત કરી છે કે ફરિયાદ પક્ષ વાજબી શંકાના પડછાયાની બહાર પોતાનો કેસ સાબિત કરવામાં સદંતર નિષ્ફળ ગયો છે. તેમણે વધુમાં રજૂઆત કરી છે કે ફરિયાદ પક્ષના મુખ્ય સાક્ષીઓએ પણ એવી કોઈ બાબત જણાવી નથી જે કોઈપણ ગુનાના ઘટકોને પૂર્ણ કરી શકે. તેમણે વધુમાં રજૂઆત કરી છે કે કોઈપણ ફોજદારી કામમાં આરોપી દોષિત સાબિત ન થાય ત્યાં સુધી નિર્દોષ માનવામાં આવે છે અને ભાર હંમેશા ફરિયાદ પક્ષ ઉપર છે કે તે વાજબી શંકાના પડછાયાની બહાર આરોપો સાબિત કરે. તેમના મતે ફરિયાદ પક્ષ એવા સંજોગો પર આધાર રાખી શકે નહીં જે સાચા હોઈ શકે. અને 'સાચું હોઈ શકે' અને 'સાચું જ હોવું જોઈએ' વચ્ચેનું અંતર કાપવાનું જરૂરી છે જે હાલના કેસમાં કરવામાં આવ્યું નથી.${para14Insert} આમ, તેમણે પ્રાર્થના કરી છે કે આરોપીને તેમના વિરુદ્ધ લગાવેલ તમામ આરોપોમાંથી નિર્દોષ છોડવામાં આવે.</p>
+
+<!-- PARA 13 — Fixed -->
+<p style="text-align:justify;margin-bottom:14px"><strong>૧૩.</strong> મેં બંને પક્ષકારોને સાંભળ્યા છે અને કેસ ફાઇલનું કાળજીપૂર્વક અવલોકન કર્યું છે.</p>
+
+<!-- PARA 14 — Points for determination -->
+<p style="text-align:justify;margin-bottom:14px"><strong>૧૪.</strong> વિ.વ.શ્રીઓ દ્વારા રજૂ કરેલ દલીલો, રેકોર્ડ પર ઉપલબ્ધ હકીકતો અને પુરાવાઓને ધ્યાનમાં રાખતા, સંહિતાની કલમ ૩૫૪(૧)(બ) /BNSS ની કલમ ૩૯૩(૧)(બ) ની રૂએ નિર્ધારણ માટે નીચેના મુદ્દાઓ ઉદ્ભવે છે.</p>
+<p style="text-align:justify;margin-bottom:6px;margin-left:24px"><strong>૧.</strong> શું ફરિયાદ પક્ષ વાજબી શંકાના પડછાયાની બહાર સફળતાપૂર્વક સાબિત કરે છે કે આરોપીએ કોઈ ગુનો કર્યો છે, જો હા, તો કયો ગુનો?</p>
+<p style="text-align:justify;margin-bottom:14px;margin-left:24px"><strong>૨.</strong> કયો આદેશ?</p>
+
+<!-- PARA 15 — Findings -->
+<p style="text-align:justify;margin-bottom:14px"><strong>૧૫.</strong> ઉપરોક્ત નિર્ધારણના મુદ્દાઓ અંગે મારા તારણો નીચે મુજબ છે:</p>
+<p style="text-align:justify;margin-bottom:6px;margin-left:24px"><strong>૧.</strong> નકારાત્મકમાં.</p>
+<p style="text-align:justify;margin-bottom:14px;margin-left:24px"><strong>૨.</strong> અંતિમ આદેશ મુજબ</p>
+
+<!-- REASONING 1 -->
+<p style="font-weight:bold;text-decoration:underline;margin-bottom:14px">નિર્ધારણ મુદ્દા નં.૧ માટેનો તર્ક:</p>
+
+<!-- PARA 16 — Fixed -->
+<p style="text-align:justify;margin-bottom:14px"><strong>૧૬.</strong> આ નિર્ધારણના મુદ્દા અંગે, તમામ સાક્ષીઓની જુબાની આ ચુકાદાના ગુજરાતી ભાગમાં પહેલેથી જ પુનઃપ્રસ્તુત કરવામાં આવી છે, અને ટૂંકાણ ખાતર તે પુનરાવર્તિત કરવામાં આવતી નથી.</p>
+
+<!-- PARA 17 — Observations blank -->
+<p style="text-align:justify;margin-bottom:14px"><strong>૧૭.</strong> ${observations}</p>
+
+<!-- PARA 18 — Fixed -->
+<p style="text-align:justify;margin-bottom:14px"><strong>૧૮.</strong> ઉપર કરેલ તમામ ચર્ચાને ધ્યાનમાં રાખતા આ ન્યાયાલય વિચારપૂર્વકના અભિપ્રાયમાં છે કે આરોપી માટેના માન. વકીલ એ રજૂઆત કરવામાં સાચા છે કે ફરિયાદ પક્ષ 'સાચું હોઈ શકે' અને 'સાચું જ હોવું જોઈએ' વચ્ચેનું અંતર કાપવામાં નિષ્ફળ ગયો છે અને આમ આરોપી વિરુદ્ધ વાજબી શંકાના પડછાયાની બહાર પોતાનો કેસ સાબિત કરવામાં નિષ્ફળ ગયો છે. પરિણામે, મુદ્દા નં. ૧ ના સંદર્ભમાં તારણો ફરિયાદ પક્ષ વિરુદ્ધ અને આરોપીની તરફેણમાં આપવામાં આવે છે.</p>
+
+<!-- REASONING 2 -->
+<p style="font-weight:bold;text-decoration:underline;margin-bottom:14px">નિર્ધારણ મુદ્દા નં.૨ માટેનો તર્ક:</p>
+
+<!-- PARA 19 — Auto-fetch sections -->
+<p style="text-align:justify;margin-bottom:14px"><strong>૧૯.</strong> ઉપરોકત તમામ કરેલ ચર્ચાને ધ્યાને લેતા તથા રેકર્ડ પરની તમામ હકીકતો ધ્યાને લેતા આ કોર્ટનુ નમ્રપણે એવુ માનવુ છે કે ફરીયાદપક્ષ આરોપી(ઓ) વિરૂધ્ધ ઘડવામા આવેલ તહોમતનામામા જણાવેલ આક્ષેપ મુજબની કલમો: ${chargeSec} પુરવાર કરવામાં નિષ્ફળ રહેલ છે. જેથી નીચે મુજબનો આખરી હુકમ કરવામા આવે છે.</p>
+
+<!-- ORDER HEADING -->
+<p style="text-align:center;font-weight:bold;font-size:13pt;margin-bottom:14px">-: આખરી હુકમ :-</p>
+
+<!-- PARA 20 — Acquittal: accused names + case no + sections auto -->
+<p style="text-align:justify;margin-bottom:14px"><strong>૨૦.</strong> આરોપી(ઓ) ${accusedNames}, ${cat} નં. ${caseNum} ઓફ ${caseYear} તહોમતનામામા આરોપી(ઓ) વિરૂધ્ધ જણાવેલ કલમો ${chargeSec} માંથી આરોપમુકત કરવામાં આવે છે.</p>
+
+<!-- PARA 21 — Fixed -->
+<p style="text-align:justify;margin-bottom:14px"><strong>૨૧.</strong> મુદામાલ / કેસ પ્રોપર્ટી જો કોઈ હોય તો અપીલનો સમયગાળો પૂર્ણ થયા બાદ નિયમો મુજબ નિકાલ કરવાનો આદેશ કરવામાં આવે છે, અપીલ દાખલ થવાના કિસ્સામાં, માન. અપીલ ન્યાયાલયના નિર્દેશ મુજબ મુદામાલ / કેસ પ્રોપર્ટીનો નિકાલ કરવામા આવે.</p>
+
+<!-- PARA 22 — Fixed -->
+<p style="text-align:justify;margin-bottom:14px"><strong>૨૨.</strong> આરોપીને આથી સંહિતાની કલમ ૪૩૭(અ)/ BNSS ની કલમ ૪૮૧ હેઠળ છ મહિનાના સમયગાળા માટે રૂ.૧૫,૦૦૦/- (રૂપિયા પંદર હજાર માત્ર) ની રકમમાં સમાન રકમના એક જામીનદાર સાથે નવું જામીન બોન્ડ રજૂ કરવાનો નિર્દેશ આપવામાં આવે છે.</p>
+
+<!-- PARA 23 — Fixed -->
+<p style="text-align:justify;margin-bottom:14px"><strong>૨૩.</strong> આરોપીના અગાઉના જામીન બોન્ડ રદ કરવામાં આવે છે.</p>
+
+<br>
+
+<!-- PRONOUNCED LINE -->
+<p style="font-weight:bold;margin-bottom:14px">હુકમ આજ રોજ ખુલ્લી અદાલતમાં ઉચ્ચારવામાં અને સહી કરવામાં આવ્યો આ ${decidedOn ? ordinalDate(decidedOn) : '[___________]'}.</p>
+
+<br>
+
+<!-- SIGNATURE TABLE -->
+<table class="ptbl" style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:13pt" border="1" cellpadding="5" cellspacing="0">
+  <tr>
+    <td style="width:50%;vertical-align:top;font-weight:bold;border:1px solid #000;padding:8px">
+      તારીખ : ${fmtDate(decidedOn)}<br>
+      સ્થળ : ${courtPlace}
+    </td>
+    <td style="width:50%;text-align:right;vertical-align:top;font-weight:bold;border:1px solid #000;padding:8px">
+      (${officerName})<br>
+      ${officerDesig}<br>
+      U.I. CODE- ${officerUI}
+    </td>
+  </tr>
+</table>
+
+</div>`;
+
+  document.getElementById('preview-content').innerHTML = html;
+}
+
+// ═══════════════════════════════════════
+//  DOWNLOAD FUNCTIONS
+// ═══════════════════════════════════════
+function downloadDoc() {
+  refreshPreview();
+  // Extract just the inner content, removing the preview-doc wrapper div
+  const previewEl = document.getElementById('preview-content');
+  const innerDiv = previewEl.querySelector('div');
+  let content = innerDiv ? innerDiv.innerHTML : previewEl.innerHTML;
+  
+  // Force all tables to have width=100% using HTML attribute which LibreOffice respects
+  content = content.replace(/<table /g, '<table width="100%" ');
+  
+  const html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+<head>
+<meta charset='utf-8'>
+<title>ફોજદારી ચુકાદો</title>
+<!--[if gte mso 9]><xml>
+<w:WordDocument>
+<w:View>Print</w:View>
+<w:Zoom>100</w:Zoom>
+<w:DoNotOptimizeForBrowser/>
+</w:WordDocument>
+</xml><![endif]-->
+<style>
+@page { size: 21cm 29.7cm; margin: 2cm 2cm 2cm 2cm; }
+body { 
+  font-family: 'Lohit Gujarati', 'Noto Sans Gujarati', sans-serif; 
+  font-size: 13pt; 
+  line-height: 1.5;
+  margin: 0;
+  padding: 0;
+}
+table { 
+  border-collapse: collapse; 
+  width: 100% !important;
+  table-layout: fixed;
+  margin-left: 0;
+  margin-right: 0;
+}
+td, th { 
+  border: 1px solid #000; 
+  padding: 5px 8px; 
+  vertical-align: top; 
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+th { background-color: #f0f0f0; font-weight: bold; }
+p { text-align: justify; margin-bottom: 14px; margin-top: 0; }
+</style>
+</head>
+<body style="font-family:'Lohit Gujarati','Noto Sans Gujarati',sans-serif;font-size:13pt;line-height:1.5">
+${content}
+</body></html>`;
+  const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'ફોજદારી_ચુકાદો.doc';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function downloadODT() {
+  refreshPreview();
+  const previewEl = document.getElementById('preview-content');
+  const innerDiv = previewEl.querySelector('div');
+  let content = innerDiv ? innerDiv.innerHTML : previewEl.innerHTML;
+  
+  // Force all tables to have width=100% using HTML attribute
+  content = content.replace(/<table /g, '<table width="100%" ');
+  
+  const html = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>ફોજદારી ચુકાદો</title>
+<style>
+@page { size: A4; margin: 2cm 2cm 2cm 2cm; }
+body { 
+  font-family: 'Lohit Gujarati', 'Noto Sans Gujarati', sans-serif; 
+  font-size: 13pt; 
+  line-height: 1.5;
+  margin: 0;
+  padding: 0;
+}
+table { 
+  border-collapse: collapse; 
+  width: 100% !important;
+  table-layout: fixed;
+  margin-left: 0;
+  margin-right: 0;
+}
+td, th { 
+  border: 1px solid #000; 
+  padding: 5px 8px; 
+  vertical-align: top; 
+  word-wrap: break-word;
+}
+th { background-color: #f0f0f0; font-weight: bold; }
+p { text-align: justify; margin-bottom: 14px; margin-top: 0; }
+</style>
+</head>
+<body style="font-family:'Lohit Gujarati','Noto Sans Gujarati',sans-serif;font-size:13pt;line-height:1.5">
+${content}
+</body></html>`;
+  const blob = new Blob([html], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'ફોજદારી_ચુકાદો.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ═══════════════════════════════════════
+//  INITIALIZATION
+// ═══════════════════════════════════════
+window.addEventListener('DOMContentLoaded', function() {
+  addAccusedRow(); // Start with one row in Table V
+  onCategoryChange(); // Set initial sidebar visibility
+});
+</script>
+</body>
+</html>
